@@ -23,14 +23,16 @@ cd spherical-pet
 # Load your Geant4 environment if needed:
 # source /path/to/geant4/bin/geant4.sh
 
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DWITH_GEANT4_UIVIS=ON
 cmake --build build -j4
 ./build/spherical-pet --help
 ```
 
 If CMake cannot locate Geant4, supply `-DGeant4_DIR=/path/to/directory/containing/Geant4Config.cmake`. Use the same Geant4 installation and datasets when building and running.
 
-Run the commands below from the repository root. Each run must use a **new output directory**; existing results are never overwritten.
+Run the commands below from the repository root. Without `-o`, each invocation creates a fresh directory (`results/run`, `results/run_001`, ...), prints its location, and preserves earlier results. An explicit `-o` path must still be new.
+
+Native visualization is enabled by default for new builds. For a Geant4 installation without UI/visualization support, configure with `-DWITH_GEANT4_UIVIS=OFF` to build for batch use.
 
 ## Synopsis
 
@@ -48,12 +50,18 @@ Here `-r 0` selects simulation, `-b 1` disables the GUI, `-x gamma` selects the 
 
 ## Run the simulation
 
-### One-event test
-
-Run this small example before starting a larger simulation:
+### Run one event
 
 ```bash
-./build/spherical-pet -r 0 -b 1 -x gamma -E 511 -theta 0 -phi 0 -e 1 -seed 42 -o results/smoke_test
+./build/spherical-pet -e 1
+```
+
+This uses a 511 keV gamma and opens the native event display when the build and graphical session support it. Without a display it runs in batch mode. You can repeat the command without choosing an output name. Add `-b 1` to force batch mode or `-b 0` to require the viewer.
+
+To set the particle and direction explicitly:
+
+```bash
+./build/spherical-pet -r 0 -theta 30 -x gamma -E 511 -e 1
 ```
 
 ### Batch simulation
@@ -90,7 +98,7 @@ cd build
 cd ..
 ```
 
-This example writes to `build/results/from_build`. All other examples in this README run from the repository root. Always choose a new output directory when repeating a command.
+This example writes to `build/results/from_build`. All other examples in this README run from the repository root. Omit `-o` to select a fresh output directory automatically when repeating a command.
 
 ### Run with a source macro
 
@@ -138,7 +146,7 @@ Use the commented default configuration and override selected values:
 | Option | Meaning |
 |---|---|
 | `-e`, `--events` | Number of events |
-| `-o`, `--output` | New output directory |
+| `-o`, `--output` | Automatic fresh directory by default; explicit paths must be new |
 | `-seed`, `--seed` | Random seed |
 | `-x`, `--particle` | `gamma`, `e-`, or `e+` |
 | `-E`, `--energy-kev` | Primary kinetic energy in keV |
@@ -151,7 +159,7 @@ Use the commented default configuration and override selected values:
 | `--guide-shape` | `pentagon-hexagon` or the beveled `pentagon-octagon` variant |
 | `--check-overlaps 1` | Audit geometry before transport |
 | `-r 1` | Inspect geometry without transporting events |
-| `-b 0` | Open the native event display |
+| `-b`, `--batch` | `auto` (default): display when available; `0`: require viewer; `1`: batch |
 | `--vis-photons` | Optical trajectories drawn per event |
 | `--track-photons` | Optical trajectories saved to CSV per event |
 

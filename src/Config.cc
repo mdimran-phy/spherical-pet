@@ -19,8 +19,8 @@ const std::vector<Option>& Config::options() {
         {"mode", "-r", "simulation",
          "simulation (0) or geometry (1); geometry performs overlap checks"},
         {"events", "-e", "10", "Number of primary events"},
-        {"output", "-o", "results/run",
-         "New output directory; existing paths are never overwritten"},
+        {"output", "-o", "auto",
+         "auto creates results/run[_NNN]; explicit paths must be new"},
         {"seed", "-seed", "20261029", "Positive random seed, at most 2147483646"},
         {"particle", "-x", "gamma", "Primary: gamma, e-, or e+"},
         {"energy-kev", "-E", "511", "Primary kinetic energy [keV], including for positrons"},
@@ -76,8 +76,8 @@ const std::vector<Option>& Config::options() {
         {"overlap-samples", "", "1000", "Sampled points per volume for overlap check"},
         {"overlap-tolerance-mm", "", "0.001", "Overlap-check tolerance [mm]"},
         {"macro", "-m", "", "Optional source macro; /gps/* commands only"},
-        {"batch", "-b", "1",
-         "1 batch; 0 opens native geometry, tracks and SiPM hits (UIVIS build)"},
+        {"batch", "-b", "auto",
+         "auto opens the display when available; 1 batch; 0 requires display"},
         {"vis-photons", "", "50",
          "First N optical paths/event in native display; 0 hides optical paths"},
         {"verbose", "-v", "0", "Application and SiPM verbosity [0..2]"}};
@@ -244,8 +244,10 @@ void Config::validate() const {
     for (const auto& key : {"source-x-mm", "source-y-mm", "source-z-mm"})
         if (std::abs(number(key)) >= GeometryParameters::worldHalfLengthMm - 1.0)
             throw std::runtime_error("Source must lie within the world (|coordinate| < 99 mm)");
+    if (text("batch") != "auto")
+        flag("batch");
     for (const auto& key :
-         {"batch", "pde-filter", "cell-filter", "export-geometry", "check-overlaps"})
+         {"pde-filter", "cell-filter", "export-geometry", "check-overlaps"})
         flag(key);
     if (integer("max-steps") < 1 || integer("track-photons") < 0 || integer("vis-photons") < 0 ||
         integer("overlap-samples") < 1 || number("overlap-tolerance-mm") < 0)
@@ -315,8 +317,7 @@ void Config::write(std::ostream& out) const {
 void Config::help(std::ostream& out) const {
     out << "spherical-pet 0.2.0 — Geant4 spherical PET optical simulation\n\n"
         << "Usage: spherical-pet [--config FILE] [OPTION VALUE ...]\n"
-        << "Example: spherical-pet -r 0 -e 10 -x gamma -E 511 -theta 0 -seed 42 -o "
-           "results/run42\n\n"
+        << "Example: spherical-pet -r 0 -theta 30 -x gamma -E 511 -e 1\n\n"
         << "  -h, --help            Show this help\n  --version             Show version\n"
         << "  -c, --config FILE     Read key=value config; CLI overrides config\n"
         << "  --print-config        Print resolved settings and exit without Geant4 "

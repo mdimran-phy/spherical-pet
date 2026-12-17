@@ -7,7 +7,7 @@ import tempfile
 from pathlib import Path
 exe = str(Path(sys.argv[1]).resolve())
 def run(*args, ok=True):
-    p = subprocess.run([exe,*map(str,args)],text=True,capture_output=True)
+    p = subprocess.run([exe,'-b','1',*map(str,args)],text=True,capture_output=True)
     assert (p.returncode == 0) == ok, (args,p.returncode,p.stdout,p.stderr)
     return p
 assert '--shell-thickness-mm' in run('--help').stdout

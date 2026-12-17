@@ -42,6 +42,8 @@ int main() {
         rejects({"--theta", "181"});
         rejects({"--scint-energy-ev", "0.1"});
         rejects({"--pde-filter", "2"});
+        rejects({"-b", "2"});
+        rejects({"-b", "invalid"});
         rejects({"--unknown", "1"});
         rejects({"--events"});
         rejects({"--angular", "wrong"});

@@ -17,6 +17,7 @@ class Config {
     void validate() const;
     void help(std::ostream& out) const;
     void write(std::ostream& out) const;
+    void set(const std::string& key, const std::string& value);
     const std::string& text(const std::string& key) const;
     double number(const std::string& key) const;
     long integer(const std::string& key) const;
@@ -26,6 +27,5 @@ class Config {
 
   private:
     std::map<std::string, std::string> values;
-    void set(const std::string& key, const std::string& value);
     void read(const std::string& filename);
 };

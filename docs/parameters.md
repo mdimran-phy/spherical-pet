@@ -7,7 +7,7 @@ See [baseline assumptions](ray_baseline.md) before interpreting results.
 |---|---|---|---|
 | `--mode` | `-r` | `simulation` | simulation (0) or geometry (1); geometry performs overlap checks |
 | `--events` | `-e` | `10` | Number of primary events |
-| `--output` | `-o` | `results/run` | New output directory; existing paths are never overwritten |
+| `--output` | `-o` | `auto` | Create results/run, results/run_001, ...; explicit paths must be new |
 | `--seed` | `-seed` | `20261029` | Positive random seed, at most 2147483646 |
 | `--particle` | `-x` | `gamma` | Primary: gamma, e-, or e+ |
 | `--energy-kev` | `-E` | `511` | Primary kinetic energy [keV], including for positrons |
@@ -57,7 +57,7 @@ See [baseline assumptions](ray_baseline.md) before interpreting results.
 | `--overlap-samples` | `` | `1000` | Sampled points per volume for overlap check |
 | `--overlap-tolerance-mm` | `` | `0.001` | Overlap-check tolerance [mm] |
 | `--macro` | `-m` | `none` | Optional source macro; /gps/* commands only |
-| `--batch` | `-b` | `1` | 1 batch; 0 opens native geometry, tracks and SiPM hits (UIVIS build) |
+| `--batch` | `-b` | `auto` | Open the native display when available; 1 forces batch; 0 requires a display |
 | `--vis-photons` | `` | `50` | First N optical paths/event in native display; 0 hides optical paths |
 | `--verbose` | `-v` | `0` | Application and SiPM verbosity [0..2] |
 

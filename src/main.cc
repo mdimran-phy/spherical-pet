@@ -72,14 +72,33 @@ struct State {
     long totalOptical = 0, totalHits = 0, totalKilled = 0;
     double totalEdep = 0;
     std::map<std::string, long> endings;
-    explicit State(const Config& c) : out(c.text("output")), config(c) {
-        if (fs::exists(out))
-            throw std::runtime_error("Output already exists: " + out.string() +
-                                     ". Choose a new --output directory.");
-        if (!out.parent_path().empty())
-            fs::create_directories(out.parent_path());
-        if (!fs::create_directory(out))
-            throw std::runtime_error("Cannot create output: " + out.string());
+    explicit State(Config& c) : out(c.text("output")), config(c) {
+        if (c.text("output") == "auto") {
+            fs::create_directories("results");
+            // Reserve the directory atomically so simultaneous runs cannot share it.
+            for (unsigned long index = 0;; ++index) {
+                std::ostringstream name;
+                name << "run";
+                if (index)
+                    name << '_' << std::setfill('0') << std::setw(3) << index;
+                out = fs::path("results") / name.str();
+                std::error_code error;
+                if (fs::create_directory(out, error))
+                    break;
+                if (error && error != std::errc::file_exists)
+                    throw fs::filesystem_error("Cannot create output", out, error);
+            }
+            c.set("output", out.string());
+        } else {
+            if (fs::exists(out))
+                throw std::runtime_error("Output already exists: " + out.string() +
+                                         ". Choose a new --output directory or omit -o.");
+            if (!out.parent_path().empty())
+                fs::create_directories(out.parent_path());
+            if (!fs::create_directory(out))
+                throw std::runtime_error("Cannot create output: " + out.string());
+        }
+        G4cout << "Output directory: " << out.string() << G4endl;
     }
 };
 class Physics : public G4VModularPhysicsList {
@@ -459,6 +478,18 @@ int main(int argc, char** argv) {
         if (c.printRequested) {
             c.write(std::cout);
             return 0;
+        }
+        if (c.text("batch") == "auto") {
+            bool displayAvailable = false;
+#ifdef PET_WITH_UIVIS
+            displayAvailable = true;
+#ifdef __linux__
+            const char* display = std::getenv("DISPLAY");
+            const char* wayland = std::getenv("WAYLAND_DISPLAY");
+            displayAvailable = (display && *display) || (wayland && *wayland);
+#endif
+#endif
+            c.set("batch", displayAvailable ? "0" : "1");
         }
 #ifndef PET_WITH_UIVIS
         if (!c.flag("batch"))

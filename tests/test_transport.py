@@ -8,7 +8,7 @@ import tempfile
 from pathlib import Path
 exe=str(Path(sys.argv[1]).resolve())
 def run(args):
-    p=subprocess.run([exe,*map(str,args)],text=True,capture_output=True,timeout=140)
+    p=subprocess.run([exe,'-b','1',*map(str,args)],text=True,capture_output=True,timeout=140)
     if p.returncode:
         raise AssertionError(p.stdout[-6000:]+'\n'+p.stderr[-3000:])
     return p
